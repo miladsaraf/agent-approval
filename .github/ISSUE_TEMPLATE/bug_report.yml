@@ -1,0 +1,33 @@
+name: Bug report
+description: Something is not working as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting! Security issues: please email **info@miladsaraf.com** instead of opening a public issue (see SECURITY.md)."
+  - type: input
+    attributes:
+      label: Version
+      description: Package version and Python version
+      placeholder: "e.g. 0.5.0 on Python 3.12"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Reproduction
+      description: Minimal code / CLI commands that reproduce the problem
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Logs / output
+      render: text
+    validations:
+      required: false

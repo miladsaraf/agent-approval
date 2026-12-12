@@ -1,0 +1,167 @@
+import csv
+import json
+
+import pytest
+
+from agent_approval import (
+    ApprovalGate,
+    ApprovalHalted,
+    CallbackBackend,
+    Decision,
+    FileBackend,
+    QuorumBackend,
+    Request,
+    export_audit_csv,
+    last_hash,
+    verify_audit_log,
+)
+from agent_approval.cli import main as cli_main
+
+
+def test_halt_during_review_blocks_execution(tmp_path):
+    gate = ApprovalGate(CallbackBackend(lambda req: None), audit_path=str(tmp_path / "audit.jsonl"))
+
+    def halt_and_approve(req):
+        gate.halt("stop now")
+        return Decision(True, approver="reviewer")
+
+    gate.backend = CallbackBackend(halt_and_approve)
+    ran = []
+
+    @gate.require()
+    def action():
+        ran.append(True)
+
+    with pytest.raises(ApprovalHalted, match="stop now"):
+        action()
+    assert ran == []
+
+
+def test_non_boolean_decision_is_rejected(tmp_path):
+    gate = ApprovalGate(CallbackBackend(lambda req: Decision("false")), audit_path=str(tmp_path / "audit.jsonl"))
+    ran = []
+
+    @gate.require()
+    def action():
+        ran.append(True)
+
+    with pytest.raises(ValueError, match="approved"):
+        action()
+    assert ran == []
+
+
+def test_file_backend_rejects_non_boolean_approval(tmp_path):
+    backend = FileBackend(str(tmp_path), poll=0.01)
+    (tmp_path / "decided" / "abc123.json").write_text(
+        json.dumps({"approved": "false", "approver": "reviewer"}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="approved"):
+        backend.decide(Request(action="test", args={}, id="abc123"), timeout=0.1)
+
+
+def test_file_backend_rejects_path_traversal_request_id(tmp_path):
+    backend = FileBackend(str(tmp_path), poll=0.01)
+    with pytest.raises(ValueError, match="request id"):
+        backend.decide(Request(action="test", args={}, id="../escape"), timeout=0)
+    assert not (tmp_path / "escape.json").exists()
+
+
+def test_empty_signing_key_is_rejected(tmp_path):
+    with pytest.raises(ValueError, match="signing_key"):
+        ApprovalGate(CallbackBackend(lambda req: Decision(True)), signing_key="")
+
+
+def test_tampered_existing_log_is_not_extended(tmp_path):
+    audit = tmp_path / "audit.jsonl"
+    backend = CallbackBackend(lambda req: Decision(True))
+    gate = ApprovalGate(backend, audit_path=str(audit))
+
+    @gate.require()
+    def action():
+        return "done"
+
+    action()
+    lines = audit.read_text(encoding="utf-8").splitlines()
+    lines[0] = lines[0].replace("requested", "modified")
+    audit.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="audit log"):
+        ApprovalGate(backend, audit_path=str(audit))
+
+
+def test_missing_audit_file_does_not_verify_as_valid(tmp_path, capsys):
+    missing = tmp_path / "missing.jsonl"
+    with pytest.raises(FileNotFoundError):
+        verify_audit_log(str(missing))
+    assert cli_main(["verify", str(missing)]) == 2
+    assert "not found" in capsys.readouterr().err.lower()
+
+
+def test_anchor_rejects_malformed_log(tmp_path, capsys):
+    audit = tmp_path / "audit.jsonl"
+    audit.write_text('{"hash":"abc"}\nnot-json\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="row 2"):
+        last_hash(str(audit))
+    assert cli_main(["anchor", str(audit)]) == 2
+    assert "row 2" in capsys.readouterr().err
+
+
+def test_csv_export_neutralizes_spreadsheet_formulas(tmp_path):
+    audit = tmp_path / "audit.jsonl"
+    output = tmp_path / "audit.csv"
+    audit.write_text(
+        json.dumps({
+            "seq": 1,
+            "action": "@command",
+            "approver": "+reviewer",
+            "comment": "  =HYPERLINK(\"https://invalid.example\")",
+            "args": {},
+        }) + "\n",
+        encoding="utf-8",
+    )
+    assert export_audit_csv(str(audit), str(output)) == 1
+    with output.open(newline="", encoding="utf-8") as handle:
+        row = next(csv.DictReader(handle))
+    assert row["action"] == "'@command"
+    assert row["approver"] == "'+reviewer"
+    assert row["comment"].startswith("'  =")
+
+
+def test_quorum_denial_stops_before_later_backends():
+    called = []
+
+    def deny(req):
+        called.append("deny")
+        return Decision(False, approver="security")
+
+    def should_not_run(req):
+        called.append("later")
+        return Decision(True, approver="other")
+
+    backend = QuorumBackend([CallbackBackend(deny), CallbackBackend(should_not_run)], quorum=1)
+    result = backend.decide(Request(action="test", args={}), timeout=1)
+    assert not result.approved
+    assert called == ["deny"]
+
+
+def test_quorum_rejects_malformed_member_decision():
+    backend = QuorumBackend([CallbackBackend(lambda req: Decision("false"))], quorum=1)
+    with pytest.raises(ValueError, match="approved"):
+        backend.decide(Request(action="test", args={}), timeout=1)
+
+
+def test_quorum_cannot_silently_drop_argument_edits():
+    approvals = [
+        CallbackBackend(lambda req: Decision(True, approver="one", edited_args={"amount": 5})),
+        CallbackBackend(lambda req: Decision(True, approver="two")),
+    ]
+    backend = QuorumBackend(approvals, quorum=2)
+    with pytest.raises(ValueError, match="edited_args"):
+        backend.decide(Request(action="test", args={}), timeout=1)
+
+    matching = [
+        CallbackBackend(lambda req: Decision(True, approver="one", edited_args={"amount": 5})),
+        CallbackBackend(lambda req: Decision(True, approver="two", edited_args={"amount": 5})),
+    ]
+    result = QuorumBackend(matching, quorum=2).decide(Request(action="test", args={}), timeout=1)
+    assert result.approved and result.edited_args == {"amount": 5}

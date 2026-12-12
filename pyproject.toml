@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-approval"
+version = "0.5.0"
+description = "Human-in-the-loop approval gate and SHA-256/HMAC hash-chained audit log for AI agent tool calls. Zero dependencies."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "Milad Saraf", email = "info@miladsaraf.com"}]
+keywords = ["ai-agents", "human-in-the-loop", "langgraph", "langchain", "approval", "audit", "datanito"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.urls]
+Homepage = "https://datanito.com"
+Author = "https://miladsaraf.com"
+Repository = "https://github.com/miladsaraf/agent-approval"
+
+[project.scripts]
+agent-approval = "agent_approval.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+agent_approval = ["py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

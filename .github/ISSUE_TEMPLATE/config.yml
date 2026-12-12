@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability (private)
+    url: mailto:info@miladsaraf.com
+    about: Do NOT report vulnerabilities in public issues — email us (see SECURITY.md)
+  - name: Questions & discussions
+    url: https://github.com/miladsaraf/agent-approval/discussions
+    about: Ask and answer questions here
