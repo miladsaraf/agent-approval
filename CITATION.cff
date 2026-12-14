@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: agent-approval
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: Saraf
+    given-names: Milad
+    affiliation: Datanito
+abstract: "Fail-closed human-in-the-loop approval gate for AI agent tool calls, with quorum support and a SHA-256/HMAC hash-chained audit log."
+version: 0.5.0
+date-released: 2026-12-12
+url: "https://github.com/miladsaraf/agent-approval"
+repository-code: "https://github.com/miladsaraf/agent-approval"
+license: MIT
+keywords: ["ai-agents", "human-in-the-loop", "langgraph", "approval", "audit", "guardrails"]
