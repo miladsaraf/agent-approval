@@ -11,7 +11,7 @@
 
 <p align="center"><b>Deutsch:</b> <a href="docs/de/README.md">Kurzbeschreibung (Deutsch)</a></p>
 
-<p align="center"><b>Fail-closed human approval for AI agent tool calls. One decorator, a local approval console, and a hash-chained audit log. No answer means no action.</b></p>
+<p align="center"><b>Fail-closed human approval for AI agent tool calls. One decorator, a local approval console, and a hash-chained audit log. No answer means no action. Built for EU, US, and global enterprise AI governance.</b></p>
 
 ## Why
 
