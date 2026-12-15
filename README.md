@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
-<p align="center"><b>Deutsch:</b> <a href="docs/de/README.md">Kurzbeschreibung (Deutsch)</a></p>
+<p align="center"><b>English</b> | <a href="README.de.md">Deutsch</a> · <a href="docs/de/README.md">Deutsche Kurzbeschreibung</a></p>
 
 <p align="center"><b>Fail-closed human approval for AI agent tool calls. One decorator, a local approval console, and a hash-chained audit log. No answer means no action. Built for EU, US, and global enterprise AI governance.</b></p>
 
@@ -92,7 +92,7 @@ The console accepts only localhost requests, uses a per-session token against CS
 | 3 · Oversight | [`agent-approval`](https://github.com/miladsaraf/agent-approval) | Human sign-off for agent tool calls, with a tamper-evident log |
 | Companion | [`pqc-cbom-scan`](https://github.com/miladsaraf/pqc-cbom-scan) | Finds quantum-vulnerable cryptography, exports a CBOM |
 | Companion | [`llm-edge-runtime`](https://github.com/miladsaraf/llm-edge-runtime) | Private local AI workstation — memory, vision, web search, and sandboxed agent tools |
-| Preview | [`Datanito-OSS-models`](https://github.com/miladsaraf/Datanito-OSS-models) | Data pipeline for the planned Datanito-OSS-1-1.5B model |
+| Preview | [`Datanito-OSS-1-1.5B`](https://huggingface.co/datanito/Datanito-OSS-1-1.5B) | Data pipeline for the planned Datanito-OSS-1-1.5B model |
 
 ## License
 
