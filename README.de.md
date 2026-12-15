@@ -92,7 +92,7 @@ Die Konsole akzeptiert nur Localhost-Anfragen, verwendet ein sitzungsbezogenes T
 | 3 · Aufsicht | [`agent-approval`](https://github.com/miladsaraf/agent-approval) | Menschliche Freigabe für Agent-Tool-Aufrufe mit manipulationssicherem Log |
 | Begleitend | [`pqc-cbom-scan`](https://github.com/miladsaraf/pqc-cbom-scan) | Findet quantenanfällige Kryptografie und exportiert eine CBOM |
 | Begleitend | [`llm-edge-runtime`](https://github.com/miladsaraf/llm-edge-runtime) | Private lokale KI-Workstation — Gedächtnis, Vision, Websuche und sandboxed Agent-Tools |
-| Vorschau | [`Datanito-OSS-models`](https://github.com/miladsaraf/Datanito-OSS-models) | Datenpipeline für das geplante Modell Datanito-OSS-1-1.5B |
+| Vorschau | [`Datanito-OSS-1-1.5B`](https://huggingface.co/datanito/Datanito-OSS-1-1.5B) | Datenpipeline für das geplante Modell Datanito-OSS-1-1.5B |
 
 ## Lizenz
 
