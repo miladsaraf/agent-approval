@@ -32,7 +32,8 @@ dependencies = []
 test = ["pytest>=7.4"]
 
 [project.urls]
-Homepage = "https://datanito.com"
+Homepage = "https://github.com/miladsaraf/agent-approval"
+Documentation = "https://github.com/miladsaraf/agent-approval#readme"
 Author = "https://miladsaraf.com"
 Repository = "https://github.com/miladsaraf/agent-approval"
 
