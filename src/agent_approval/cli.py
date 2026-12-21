@@ -255,10 +255,23 @@ setInterval(()=>{{const a=document.activeElement;if(dirty||(a&&(a.tagName==='TEX
             approver = q.get("approver", ["web"])[0].strip() or "web"
             comment = q.get("comment", [""])[0].strip()
             decision = {"approved": ok, "approver": approver, "comment": comment, "edited_args": edited_args, "ts": time.time()}
+            decision_path = os.path.join(dec, rid + ".json")
+            if os.path.exists(decision_path):
+                self._respond(409, b"Request already decided")
+                return
             tmp = os.path.join(dec, f".{rid}.{secrets.token_hex(8)}.tmp")
             with open(tmp, "x", encoding="utf-8") as f:
                 json.dump(decision, f, ensure_ascii=False)
-            os.replace(tmp, os.path.join(dec, rid + ".json"))
+            try:
+                os.link(tmp, decision_path)  # atomic create: never overwrite a recorded decision
+            except FileExistsError:
+                self._respond(409, b"Request already decided")
+                return
+            finally:
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
             self._respond(303, location="/")
 
         def log_message(self, *args):
