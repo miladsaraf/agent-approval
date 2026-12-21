@@ -165,3 +165,47 @@ def test_quorum_cannot_silently_drop_argument_edits():
     ]
     result = QuorumBackend(matching, quorum=2).decide(Request(action="test", args={}), timeout=1)
     assert result.approved and result.edited_args == {"amount": 5}
+
+
+def test_console_rejects_second_decision_for_same_request(tmp_path):
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import HTTPServer
+
+    from agent_approval.cli import make_handler
+
+    for folder in ("pending", "decided"):
+        (tmp_path / folder).mkdir()
+    (tmp_path / "pending" / "abc123.json").write_text(
+        json.dumps({"id": "abc123", "action": "x", "args": {"n": 1}, "reason": ""}),
+        encoding="utf-8",
+    )
+    srv = HTTPServer(("127.0.0.1", 0), make_handler(str(tmp_path), None, None, 0))
+    port = srv.server_address[1]
+    srv.RequestHandlerClass = make_handler(str(tmp_path), None, None, port)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        page = urllib.request.urlopen(f"http://127.0.0.1:{port}/").read().decode()
+        token = page.split('name="t" value="')[1].split('"')[0]
+        opener = urllib.request.build_opener(
+            type("NoRedirect", (urllib.request.HTTPRedirectHandler,), {"redirect_request": lambda *a, **k: None})
+        )
+
+        def post(data):
+            req = urllib.request.Request(f"http://127.0.0.1:{port}/", data=data.encode(), method="POST")
+            try:
+                return opener.open(req).status
+            except urllib.error.HTTPError as exc:
+                return exc.code
+
+        base = f"id=abc123&t={token}"
+        assert post(f"{base}&a=yes&approver=alice") == 303
+        assert post(f"{base}&a=no&approver=mallory") == 409
+        decided = json.loads((tmp_path / "decided" / "abc123.json").read_text(encoding="utf-8"))
+        assert decided["approved"] is True
+        assert decided["approver"] == "alice"
+        assert not list((tmp_path / "decided").glob(".*.tmp"))
+    finally:
+        srv.shutdown()
+        srv.server_close()
