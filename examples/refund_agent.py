@@ -9,5 +9,7 @@ def refund(order_id: str, amount: float):
     print(f"Refunded {amount} for {order_id}")
 
 for order, amount in [("A-100", 20), ("A-101", 240)]:
-    try: refund(order, amount)
-    except Exception as e: print("Not executed:", type(e).__name__, e)
+    try:
+        refund(order, amount)
+    except Exception as e:
+        print("Not executed:", type(e).__name__, e)
