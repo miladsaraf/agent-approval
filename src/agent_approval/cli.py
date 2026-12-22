@@ -21,17 +21,20 @@ def _read_audit_tail(audit_path: Optional[str], limit: int = 12):
     if not audit_path or not os.path.exists(audit_path):
         return []
     rows = []
-    with open(audit_path, "r", encoding="utf-8") as f:
-        for line in f:
-            if not line.strip():
-                continue
-            try:
-                row = json.loads(line)
-            except json.JSONDecodeError:
-                continue  # the chain indicator reports the invalid row separately
-            if isinstance(row, dict):
-                rows.append(row)
-    return list(reversed(rows[-limit:]))
+    try:
+        with open(audit_path, "r", encoding="utf-8") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    continue  # the chain indicator reports the invalid row separately
+                if isinstance(row, dict):
+                    rows.append(row)
+    except (OSError, UnicodeDecodeError):
+        return []  # unreadable or non-UTF-8 log: keep the console rendering
+    return list(reversed(rows[-limit:])) if rows else []
 
 
 def make_handler(directory: str, audit_path: Optional[str] = None, signing_key: Optional[str] = None, port: int = 8765):
@@ -110,7 +113,13 @@ def make_handler(directory: str, audit_path: Optional[str] = None, signing_key: 
                 </div>""")
 
             audit_rows = []
-            chain_ok, chain_count = verify_audit_log(audit_path, signing_key) if audit_path and os.path.exists(audit_path) else (True, 0)
+            if audit_path and os.path.exists(audit_path):
+                try:
+                    chain_ok, chain_count = verify_audit_log(audit_path, signing_key)
+                except OSError:
+                    chain_ok, chain_count = False, 0  # unreadable log: show the failure, keep rendering
+            else:
+                chain_ok, chain_count = True, 0
             for row in _read_audit_tail(audit_path):
                 ev = html.escape(str(row.get("event", "")))
                 act = html.escape(str(row.get("action", "")))
