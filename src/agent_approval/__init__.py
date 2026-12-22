@@ -1,3 +1,5 @@
+from .backends import CLIBackend, FileBackend, CallbackBackend, PolicyBackend, QuorumBackend
+
 from .core import (
     ApprovalGate,
     ApprovalDenied,
@@ -10,7 +12,6 @@ from .core import (
     last_hash,
     export_audit_csv,
 )
-from .backends import CLIBackend, FileBackend, CallbackBackend, PolicyBackend, QuorumBackend
 
 __version__ = "0.5.0"
 __all__ = [
