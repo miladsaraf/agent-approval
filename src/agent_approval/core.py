@@ -62,9 +62,12 @@ def verify_audit_log(audit_path: str, signing_key: Optional[str] = None, expecte
         raise FileNotFoundError(audit_path)
     prev = "0" * 64
     count = 0
-    with open(audit_path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+    with open(audit_path, "rb") as f:
+        for raw_line in f:
+            try:
+                line = raw_line.decode("utf-8").strip()
+            except UnicodeDecodeError:
+                return False, count  # a non-UTF-8 row breaks the log
             if not line:
                 continue
             count += 1
@@ -101,8 +104,12 @@ def last_hash(audit_path: str) -> str:
     if not os.path.exists(audit_path):
         return genesis
     last = genesis
-    with open(audit_path, "r", encoding="utf-8") as f:
-        for row_number, line in enumerate(f, 1):
+    with open(audit_path, "rb") as f:
+        for row_number, raw_line in enumerate(f, 1):
+            try:
+                line = raw_line.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise ValueError(f"Invalid audit log encoding at row {row_number}") from exc
             if not line.strip():
                 continue
             try:

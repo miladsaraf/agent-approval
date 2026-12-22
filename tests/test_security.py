@@ -209,3 +209,54 @@ def test_console_rejects_second_decision_for_same_request(tmp_path):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_non_utf8_audit_log_is_reported_without_traceback(tmp_path, capsys):
+    from agent_approval.cli import _read_audit_tail
+
+    audit = tmp_path / "audit.jsonl"
+    audit.write_bytes(b"\xff\xfe not utf-8\n")
+    assert _read_audit_tail(str(audit)) == []
+    with pytest.raises(ValueError, match="encoding"):
+        last_hash(str(audit))
+    assert cli_main(["anchor", str(audit)]) == 2
+    assert "error:" in capsys.readouterr().err
+    ok, count = verify_audit_log(str(audit))
+    assert ok is False and count == 0
+    assert cli_main(["verify", str(audit)]) == 1
+    assert "TAMPERED" in capsys.readouterr().out
+
+
+def test_console_renders_with_non_utf8_audit_log(tmp_path):
+    import threading
+    import urllib.request
+    from http.server import HTTPServer
+
+    from agent_approval.cli import make_handler
+
+    for folder in ("pending", "decided"):
+        (tmp_path / folder).mkdir()
+    audit = tmp_path / "audit.jsonl"
+    audit.write_bytes(b"\xff\xfe not utf-8\n")
+    srv = HTTPServer(("127.0.0.1", 0), make_handler(str(tmp_path), str(audit), None, 0))
+    port = srv.server_address[1]
+    srv.RequestHandlerClass = make_handler(str(tmp_path), str(audit), None, port)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        page = urllib.request.urlopen(f"http://127.0.0.1:{port}/").read().decode()
+        assert "Audit chain check FAILED" in page
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_directory_audit_path_keeps_helpers_safe(tmp_path, capsys):
+    from agent_approval.cli import _read_audit_tail
+
+    audit_dir = tmp_path / "audit_dir"
+    audit_dir.mkdir()
+    assert _read_audit_tail(str(audit_dir)) == []
+    assert cli_main(["anchor", str(audit_dir)]) == 2
+    assert "error:" in capsys.readouterr().err
+    assert cli_main(["verify", str(audit_dir)]) == 2
+    assert "not found" in capsys.readouterr().err.lower()
