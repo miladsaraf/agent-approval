@@ -128,9 +128,16 @@ def export_audit_csv(audit_path: str, out_csv: str) -> int:
         return 0
     rows = []
     with open(audit_path, "r", encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                rows.append(json.loads(line))
+        for line_number, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Invalid audit log JSON at row {line_number}: {exc.msg}") from exc
+            if not isinstance(row, dict):
+                raise ValueError(f"Invalid audit log row {line_number}: expected a JSON object")
+            rows.append(row)
     fields = [
         "seq", "ts", "event", "id", "action", "approved",
         "approver", "comment", "args", "edited_args", "prev_hash", "hash",

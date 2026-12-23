@@ -144,6 +144,18 @@ def test_quorum_denial_stops_before_later_backends():
     assert called == ["deny"]
 
 
+def test_export_audit_csv_rejects_malformed_rows(tmp_path, capsys):
+    audit = tmp_path / "audit.jsonl"
+    output = tmp_path / "audit.csv"
+    for line, detail in (('[]\n', "expected a JSON object"), ("{bad json\n", "Invalid audit log JSON")):
+        audit.write_text(line, encoding="utf-8")
+        with pytest.raises(ValueError, match=detail):
+            export_audit_csv(str(audit), str(output))
+        assert not output.exists()
+        assert cli_main(["export", str(audit), str(output)]) == 2
+        assert "error:" in capsys.readouterr().err
+
+
 def test_quorum_rejects_malformed_member_decision():
     backend = QuorumBackend([CallbackBackend(lambda req: Decision("false"))], quorum=1)
     with pytest.raises(ValueError, match="approved"):
