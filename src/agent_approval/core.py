@@ -126,6 +126,8 @@ def export_audit_csv(audit_path: str, out_csv: str) -> int:
     """Export audit.jsonl into a flat compliance CSV for auditors."""
     if not os.path.exists(audit_path):
         return 0
+    if os.path.exists(out_csv) and os.path.samefile(audit_path, out_csv):
+        raise ValueError("output CSV must not overwrite the source audit log")
     rows = []
     with open(audit_path, "r", encoding="utf-8") as f:
         for line_number, line in enumerate(f, 1):

@@ -272,3 +272,15 @@ def test_directory_audit_path_keeps_helpers_safe(tmp_path, capsys):
     assert "error:" in capsys.readouterr().err
     assert cli_main(["verify", str(audit_dir)]) == 2
     assert "not found" in capsys.readouterr().err.lower()
+
+
+def test_export_refuses_to_overwrite_source_audit_log(tmp_path, capsys):
+    audit = tmp_path / "audit.jsonl"
+    original = json.dumps({"seq": 1, "event": "requested", "action": "issue_refund", "args": {}}) + "\n"
+    audit.write_text(original, encoding="utf-8")
+    with pytest.raises(ValueError, match="must not overwrite"):
+        export_audit_csv(str(audit), str(audit))
+    assert audit.read_text(encoding="utf-8") == original
+    assert cli_main(["export", str(audit), str(audit)]) == 2
+    assert "must not overwrite" in capsys.readouterr().err
+    assert audit.read_text(encoding="utf-8") == original
