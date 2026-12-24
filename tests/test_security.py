@@ -97,6 +97,14 @@ def test_missing_audit_file_does_not_verify_as_valid(tmp_path, capsys):
     assert "not found" in capsys.readouterr().err.lower()
 
 
+def test_anchor_rejects_missing_audit_file(tmp_path, capsys):
+    missing = tmp_path / "missing.jsonl"
+    assert cli_main(["anchor", str(missing)]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "not found" in captured.err.lower()
+
+
 def test_anchor_rejects_malformed_log(tmp_path, capsys):
     audit = tmp_path / "audit.jsonl"
     audit.write_text('{"hash":"abc"}\nnot-json\n', encoding="utf-8")
