@@ -340,6 +340,9 @@ def main(argv=None) -> int:
         print(f"{'VALID' if ok else 'TAMPERED'} ({count} entries)")
         return 0 if ok else 1
     if args.cmd == "anchor":
+        if not os.path.isfile(args.audit_path):
+            print(f"error: audit log not found: {args.audit_path}", file=sys.stderr)
+            return 2
         try:
             print(last_hash(args.audit_path))
         except (OSError, ValueError) as exc:
