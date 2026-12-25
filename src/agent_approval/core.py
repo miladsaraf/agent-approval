@@ -235,8 +235,14 @@ class ApprovalGate:
             if extra:
                 row.update(extra)
             row["hash"] = _row_hash(row, signing_key=self.signing_key)
-            with open(self.audit_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+            encoded = (json.dumps(row, ensure_ascii=False, default=str) + "\n").encode("utf-8")
+            with open(self.audit_path, "ab+") as f:
+                f.seek(0, os.SEEK_END)
+                if f.tell() > 0:
+                    f.seek(-1, os.SEEK_END)
+                    if f.read(1) != b"\n":
+                        f.write(b"\n")
+                f.write(encoded)
                 f.flush()
                 os.fsync(f.fileno())
             self._seq = next_seq

@@ -72,6 +72,32 @@ def test_empty_signing_key_is_rejected(tmp_path):
         ApprovalGate(CallbackBackend(lambda req: Decision(True)), signing_key="")
 
 
+def test_next_append_repairs_missing_trailing_newline(tmp_path):
+    audit = tmp_path / "audit.jsonl"
+    backend = CallbackBackend(lambda req: Decision(True, approver="ann"))
+    gate = ApprovalGate(backend, audit_path=str(audit))
+
+    @gate.require()
+    def action(x):
+        return x
+
+    action(1)
+    # A valid chain saved without its final newline must not be concatenated onto.
+    audit.write_text(audit.read_text(encoding="utf-8").rstrip("\n"), encoding="utf-8")
+    assert verify_audit_log(str(audit)) == (True, 2)
+
+    reopened = ApprovalGate(backend, audit_path=str(audit))
+
+    @reopened.require()
+    def next_action(x):
+        return x
+
+    next_action(2)
+    ok, count = verify_audit_log(str(audit))
+    assert ok and count == 4
+    assert all(line.startswith("{") for line in audit.read_text(encoding="utf-8").splitlines())
+
+
 def test_tampered_existing_log_is_not_extended(tmp_path):
     audit = tmp_path / "audit.jsonl"
     backend = CallbackBackend(lambda req: Decision(True))
