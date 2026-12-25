@@ -310,6 +310,10 @@ class ApprovalGate:
                     self._log("blocked_halted", req, extra={"halt_reason": self._halted_reason})
                     raise ApprovalHalted(self._halted_reason)
                 if when is not None and not when(**args):
+                    if self._halted_reason is not None:
+                        req = request or Request(name, args)
+                        self._log("blocked_halted", req, extra={"halt_reason": self._halted_reason})
+                        raise ApprovalHalted(self._halted_reason)
                     self._log("skipped", request or Request(name, args))
                     return None, args
                 request = request or Request(name, args, reason)

@@ -292,3 +292,26 @@ def test_export_refuses_to_overwrite_source_audit_log(tmp_path, capsys):
     assert cli_main(["export", str(audit), str(audit)]) == 2
     assert "must not overwrite" in capsys.readouterr().err
     assert audit.read_text(encoding="utf-8") == original
+
+
+def test_halt_during_policy_check_blocks_skipped_call(tmp_path):
+    audit = tmp_path / "audit.jsonl"
+    gate = ApprovalGate(
+        CallbackBackend(lambda req: Decision(False, "unused")),
+        audit_path=str(audit),
+    )
+    ran = []
+
+    def halt_and_skip(**kwargs):
+        gate.halt("stop during policy")
+        return False
+
+    @gate.require(when=halt_and_skip)
+    def action():
+        ran.append(True)
+
+    with pytest.raises(ApprovalHalted, match="stop during policy"):
+        action()
+    assert ran == []
+    events = [json.loads(line)["event"] for line in audit.read_text(encoding="utf-8").splitlines()]
+    assert events == ["halted", "blocked_halted"]
