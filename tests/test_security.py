@@ -115,6 +115,24 @@ def test_tampered_existing_log_is_not_extended(tmp_path):
         ApprovalGate(backend, audit_path=str(audit))
 
 
+def test_verify_audit_log_rejects_non_integer_sequence(tmp_path):
+    from agent_approval.core import _row_hash
+
+    audit = tmp_path / "audit.jsonl"
+    prev = "0" * 64
+    for bad_seq in (True, 1.0, "1", None):
+        row = {
+            "seq": bad_seq,
+            "event": "requested",
+            "action": "issue_refund",
+            "args": {},
+            "prev_hash": prev,
+        }
+        row["hash"] = _row_hash(row)
+        audit.write_text(json.dumps(row) + "\n", encoding="utf-8")
+        assert verify_audit_log(str(audit)) == (False, 1)
+
+
 def test_missing_audit_file_does_not_verify_as_valid(tmp_path, capsys):
     missing = tmp_path / "missing.jsonl"
     with pytest.raises(FileNotFoundError):
