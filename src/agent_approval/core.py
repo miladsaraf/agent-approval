@@ -80,7 +80,8 @@ def verify_audit_log(audit_path: str, signing_key: Optional[str] = None, expecte
             recorded_hash = row.pop("hash", None)
             if not isinstance(recorded_hash, str):
                 return False, count
-            if row.get("seq") != count:
+            seq = row.get("seq")
+            if isinstance(seq, bool) or not isinstance(seq, int) or seq != count:
                 return False, count
             if not hmac.compare_digest(str(row.get("prev_hash", "")), prev):
                 return False, count
