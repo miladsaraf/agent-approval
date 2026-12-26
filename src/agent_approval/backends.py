@@ -60,9 +60,13 @@ class QuorumBackend:
         self.backends, self.quorum = list(backends), quorum
 
     def decide(self, req, timeout):
+        # Every member shares the gate's timeout budget, so a slow early
+        # backend cannot stretch the total wait to len(backends) * timeout.
+        deadline = time.monotonic() + timeout
         approvals = []
         for b in self.backends:
-            d = b.decide(req, timeout)
+            remaining = max(0.0, deadline - time.monotonic())
+            d = b.decide(req, remaining)
             if d is None:
                 continue
             if not isinstance(d, Decision):

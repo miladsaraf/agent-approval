@@ -272,6 +272,30 @@ def test_quorum_backend_k_of_n(tmp_path):
         act3(1)  # only 1 approval < quorum 2 -> no decision -> timeout, not executed
 
 
+def test_quorum_members_share_the_gate_timeout_budget(monkeypatch):
+    from types import SimpleNamespace
+    import agent_approval.backends as B
+    from agent_approval import QuorumBackend
+    from agent_approval.core import Request
+
+    ticks = iter([10.0, 10.2, 10.7])
+    monkeypatch.setattr(B, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
+    seen = []
+
+    class Recording:
+        def __init__(self, name):
+            self.name = name
+
+        def decide(self, req, timeout):
+            seen.append(timeout)
+            return Decision(True, self.name)
+
+    gate = ApprovalGate(QuorumBackend([Recording("a"), Recording("b")], 2), timeout=1.0)
+    dec = gate.ask(Request("act", {}))
+    assert dec.approved and dec.approver == "a,b"
+    assert seen == [pytest.approx(0.8), pytest.approx(0.3)]
+
+
 def test_async_functions_are_gated(tmp_path):
     import asyncio
     gate = make(tmp_path, lambda r: Decision(True, "ann"))
