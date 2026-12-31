@@ -359,3 +359,116 @@ def test_halt_during_policy_check_blocks_skipped_call(tmp_path):
     assert ran == []
     events = [json.loads(line)["event"] for line in audit.read_text(encoding="utf-8").splitlines()]
     assert events == ["halted", "blocked_halted"]
+
+
+def test_hash_chain_detects_modified_payload(tmp_path):
+    """SHA-256 hash chain detects when a payload's 'event' field is modified."""
+    from agent_approval.core import _row_hash
+    
+    audit = tmp_path / "audit.jsonl"
+    prev = "0" * 64
+    
+    # Create a valid entry (without HMAC signing - for simplicity)
+    row1 = {"seq": 1, "event": "requested", "action": "test", "args": {}, "prev_hash": prev}
+    row1["hash"] = _row_hash(row1)  # Plain SHA256
+    audit.write_text(json.dumps(row1) + "\n", encoding="utf-8")
+    
+    # Create second entry with legitimate prev_hash
+    row2 = {"seq": 2, "event": "approved", "action": "test", "args": {}, "prev_hash": row1["hash"]}
+    row2["hash"] = _row_hash(row2)
+    
+    # Tamper: modify the event in row1 without updating hashes
+    tampered_row1 = dict(row1)
+    tampered_row1["event"] = "tampered"
+    # Keep the original hash (which was computed for "requested" not "tampered")
+    tampered_row1["hash"] = row1["hash"]
+    audit.write_text(json.dumps(tampered_row1) + "\n" + json.dumps(row2) + "\n", encoding="utf-8")
+    
+    # Verification should fail at row 1 (hash mismatch), count will be 1
+    ok, count = verify_audit_log(str(audit))
+    assert not ok and count == 1  # Fails at first row
+
+
+def test_hash_chain_detects_skipped_entry(tmp_path):
+    """SHA-256 hash chain detects when the prev_hash is skipped/broken."""
+    from agent_approval.core import _row_hash
+    
+    audit = tmp_path / "audit.jsonl"
+    genesis = "0" * 64
+    
+    # Create entry 1
+    row1 = {"seq": 1, "event": "requested", "action": "test1", "args": {}, "prev_hash": genesis}
+    row1["hash"] = _row_hash(row1)
+    
+    # Create entry 2 that incorrectly points to genesis instead of row1's hash
+    row2_tampered = {"seq": 2, "event": "approved", "action": "test2", "args": {}, "prev_hash": genesis}
+    row2_tampered["hash"] = _row_hash(row2_tampered)
+    
+    audit.write_text(json.dumps(row1) + "\n" + json.dumps(row2_tampered) + "\n", encoding="utf-8")
+    
+    ok, count = verify_audit_log(str(audit))
+    assert not ok  # prev_hash mismatch at row 2
+
+
+def test_hash_chain_detects_broken_link(tmp_path):
+    """SHA-256 hash chain detects hash mismatch in any entry."""
+    from agent_approval.core import _row_hash
+    
+    audit = tmp_path / "audit.jsonl"
+    prev = "0" * 64
+    
+    row1 = {"seq": 1, "event": "requested", "action": "test", "args": {}, "prev_hash": prev}
+    row1["hash"] = _row_hash(row1)
+    
+    # Row 2 has wrong hash (copy from elsewhere)
+    row2 = {"seq": 2, "event": "approved", "action": "test", "args": {}, "prev_hash": row1["hash"]}
+    row2["hash"] = "dead" + "0" * 61  # Wrong hash
+    
+    audit.write_text(json.dumps(row1) + "\n" + json.dumps(row2) + "\n", encoding="utf-8")
+    
+    ok, count = verify_audit_log(str(audit))
+    assert not ok and count == 2
+
+
+def test_hmac_signed_chain_requires_key_for_verification(tmp_path):
+    """HMAC-SHA256 signing requires the same key for verification.
+    
+    This demonstrates that HMAC signatures are cryptographically tied to the key:
+    - A row signed with a key can only be verified with that same key
+    - This prevents forgery by entities without the key
+    """
+    from agent_approval.core import _row_hash
+    
+    audit = tmp_path / "audit.jsonl"
+    key = "secret-signing-key-123"
+    prev = "0" * 64
+    
+    # Create valid entry with HMAC
+    row1 = {"seq": 1, "event": "requested", "action": "test", "args": {}, "prev_hash": prev}
+    row1["hash"] = _row_hash(row1, signing_key=key)
+    audit.write_text(json.dumps(row1) + "\n", encoding="utf-8")
+    
+    # Verify without key - fails because hash was computed with key
+    ok, count = verify_audit_log(str(audit))
+    assert not ok, "HMAC-signed row fails verification without key"
+    
+    # Verify with correct key - passes
+    ok2, count2 = verify_audit_log(str(audit), signing_key=key)
+    assert ok2 and count2 == 1, "HMAC-signed row verifies with correct key"
+
+
+def test_sha256_hash_works_without_key(tmp_path):
+    """SHA-256 hashed rows work when verifying without a key."""
+    from agent_approval.core import _row_hash
+    
+    audit = tmp_path / "audit.jsonl"
+    prev = "0" * 64
+    
+    # Create entry with plain SHA256 (no signing key used)
+    row1 = {"seq": 1, "event": "requested", "action": "test", "args": {}, "prev_hash": prev}
+    row1["hash"] = _row_hash(row1, signing_key=None)
+    audit.write_text(json.dumps(row1) + "\n", encoding="utf-8")
+    
+    # Should verify without key
+    ok, count = verify_audit_log(str(audit))
+    assert ok and count == 1, "Plain SHA256 hash works without key"
