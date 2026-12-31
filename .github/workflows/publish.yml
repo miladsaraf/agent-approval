@@ -10,6 +10,8 @@ permissions:
 
 jobs:
   publish:
+    permissions:
+      id-token: write
     runs-on: ubuntu-24.04
     environment: pypi
     permissions:
