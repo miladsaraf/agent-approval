@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/miladsaraf/agent-approval/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/agent-approval/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
+  <a href="https://huggingface.co/spaces/datanito/agent-approval-playground"><img src="https://img.shields.io/badge/playground-live-ff9d00?style=flat-square" alt="Playground"></a>
   <img src="https://img.shields.io/badge/version-0.5.0-2563eb?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=flat-square" alt="Python">
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT">
