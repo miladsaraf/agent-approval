@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.jpg" alt="agent-approval by Datanito — fail-closed human approval for AI agents" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/agent-approval/main/assets/banner.jpg" alt="agent-approval by Datanito — fail-closed human approval for AI agents" width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/miladsaraf/agent-approval/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/agent-approval/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
-<p align="center"><a href="README.md">English</a> | <a href="README.de.md">Deutsch</a></p>
+<p align="center"><a href="https://github.com/miladsaraf/agent-approval/blob/main/README.md">English</a> | <a href="https://github.com/miladsaraf/agent-approval/blob/main/README.de.md">Deutsch</a></p>
 
 <p align="center"><b>Fail-closed human approval for AI agent tool calls. One decorator, a local approval console, and a hash-chained audit log. No answer means no action. Built for EU, US, and global enterprise AI governance.</b></p>
 
@@ -18,7 +18,7 @@
 
 An agent that can issue refunds, write to a CRM or send email needs a hard boundary that does not depend on the model behaving. `agent-approval` wraps any Python function (including LangGraph and LangChain tools) so that risky calls wait for a person. Deny, timeout and backend errors all block the call.
 
-<p align="center"><img src="docs/agent-approval.gif" alt="Terminal demo with real output — dark themed, monospace font, results shown in terminal style" width="760"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/agent-approval/main/docs/agent-approval.gif" alt="Terminal demo with real output — dark themed, monospace font, results shown in terminal style" width="760"></p>
 
 ## Controls
 
@@ -84,7 +84,7 @@ The console accepts only localhost requests, uses a per-session token against CS
 
 ## Part of Datanito
 
-<p align="center"><img src="assets/flow.svg" alt="Datanito AI Guardrails" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/agent-approval/main/assets/flow.svg" alt="Datanito AI Guardrails" width="100%"></p>
 
 | Layer | Repository | What it does |
 | :-- | :-- | :-- |
@@ -97,5 +97,5 @@ The console accepts only localhost requests, uses a per-session token against CS
 
 ## License
 
-MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). See [LICENSE](LICENSE).
-Questions and security reports: info@miladsaraf.com (see [SECURITY.md](SECURITY.md)).
+MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). See [LICENSE](https://github.com/miladsaraf/agent-approval/blob/main/LICENSE).
+Questions and security reports: info@miladsaraf.com (see [SECURITY.md](https://github.com/miladsaraf/agent-approval/blob/main/SECURITY.md)).

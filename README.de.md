@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.jpg" alt="agent-approval von Datanito — Fail-closed-Menschengenehmigung für KI-Agenten" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/agent-approval/main/assets/banner.jpg" alt="agent-approval von Datanito — Fail-closed-Menschengenehmigung für KI-Agenten" width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/miladsaraf/agent-approval/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/agent-approval/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
-<p align="center"><a href="README.md">English</a> | <a href="README.de.md">Deutsch</a></p>
+<p align="center"><a href="https://github.com/miladsaraf/agent-approval/blob/main/README.md">English</a> | <a href="https://github.com/miladsaraf/agent-approval/blob/main/README.de.md">Deutsch</a></p>
 
 <p align="center"><b>Fail-closed-Menschengenehmigung für Tool-Aufrufe von KI-Agenten. Ein Decorator, eine lokale Genehmigungskonsole und ein hashverkettetes Audit-Log. Keine Antwort bedeutet keine Aktion. Gebaut für EU-, US- und globale Enterprise-KI-Governance.</b></p>
 
@@ -18,7 +18,7 @@
 
 Ein Agent, der Rückerstattungen auslösen, in ein CRM schreiben oder E-Mails versenden kann, braucht eine harte Grenze, die nicht vom Wohlverhalten des Modells abhängt. `agent-approval` umhüllt jede Python-Funktion (einschließlich LangGraph- und LangChain-Tools), sodass risikobehaftete Aufrufe auf eine Person warten. Ablehnung, Timeout und Backend-Fehler blockieren den Aufruf ausnahmslos.
 
-<p align="center"><img src="assets/demo.svg" alt="Terminal-Demo mit echter Ausgabe" width="760"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/agent-approval/main/assets/demo.svg" alt="Terminal-Demo mit echter Ausgabe" width="760"></p>
 
 ## Steuerungen
 
@@ -84,7 +84,7 @@ Die Konsole akzeptiert nur Localhost-Anfragen, verwendet ein sitzungsbezogenes T
 
 ## Teil von Datanito
 
-<p align="center"><img src="assets/flow.svg" alt="Datanito AI Guardrails" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/agent-approval/main/assets/flow.svg" alt="Datanito AI Guardrails" width="100%"></p>
 
 | Schicht | Repository | Was es tut |
 | :-- | :-- | :-- |
@@ -97,5 +97,5 @@ Die Konsole akzeptiert nur Localhost-Anfragen, verwendet ein sitzungsbezogenes T
 
 ## Lizenz
 
-MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). Siehe [LICENSE](LICENSE).
-Fragen und Sicherheitsmeldungen: info@miladsaraf.com (siehe [SECURITY.md](SECURITY.md)).
+MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). Siehe [LICENSE](https://github.com/miladsaraf/agent-approval/blob/main/LICENSE).
+Fragen und Sicherheitsmeldungen: info@miladsaraf.com (siehe [SECURITY.md](https://github.com/miladsaraf/agent-approval/blob/main/SECURITY.md)).
