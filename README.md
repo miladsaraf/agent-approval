@@ -18,7 +18,7 @@
 
 An agent that can issue refunds, write to a CRM or send email needs a hard boundary that does not depend on the model behaving. `agent-approval` wraps any Python function (including LangGraph and LangChain tools) so that risky calls wait for a person. Deny, timeout and backend errors all block the call.
 
-<p align="center"><img src="assets/demo.svg" alt="Terminal demo with real output" width="760"></p>
+<p align="center"><img src="docs/agent-approval.gif" alt="Terminal demo with real output — dark themed, monospace font, results shown in terminal style" width="760"></p>
 
 ## Controls
 
