@@ -1,6 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/agent-approval/main/assets/banner.jpg" alt="agent-approval von Datanito — Fail-closed-Menschengenehmigung für KI-Agenten" width="100%"></p>
 
 <p align="center">
+  <a href="https://pypi.org/project/agent-approval/"><img src="https://img.shields.io/pypi/v/agent-approval?color=3776ab&label=pypi" alt="pypi"></a>
   <a href="https://github.com/miladsaraf/agent-approval/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/agent-approval/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
   <a href="https://huggingface.co/spaces/datanito/agent-approval-playground"><img src="https://img.shields.io/badge/playground-live-ff9d00?style=flat-square" alt="Playground"></a>
   <img src="https://img.shields.io/badge/version-0.5.0-2563eb?style=flat-square" alt="version">
@@ -35,7 +36,7 @@ Ein Agent, der Rückerstattungen auslösen, in ein CRM schreiben oder E-Mails ve
 ## Installation
 
 ```bash
-pip install git+https://github.com/miladsaraf/agent-approval.git
+pip install agent-approval
 ```
 
 ## Schnellstart
